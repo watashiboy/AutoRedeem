@@ -1,0 +1,5 @@
+telethon
+httpx
+curl_cffi
+python-dotenv
+aiosqlite

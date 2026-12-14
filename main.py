@@ -11,6 +11,8 @@ from notifier import TelegramNotifier
 from telegram_listener import run_listener
 from truemoney_api import TrueMoneyRedeemer
 
+log = logging.getLogger(__name__)
+
 
 def configure_logging(level: str) -> None:
     Path("logs").mkdir(exist_ok=True)
@@ -44,8 +46,19 @@ async def main() -> None:
                 if config.redeem_enabled else None)
     try:
         await store.open()
-        await run_listener(config.tg_api_id, config.tg_api_hash, config.tg_phone, store,
-                           notifier, redeemer)
+        delay = 5
+        while True:
+            try:
+                await run_listener(config.tg_api_id, config.tg_api_hash, config.tg_phone,
+                                   store, notifier, redeemer)
+                log.warning("Telegram listener disconnected; reconnecting in %s seconds", delay)
+            except asyncio.CancelledError:
+                raise
+            except Exception:
+                log.exception("Telegram listener stopped unexpectedly; reconnecting in %s seconds",
+                              delay)
+            await asyncio.sleep(delay)
+            delay = min(delay * 2, 60)
     finally:
         if redeemer is not None:
             await redeemer.close()

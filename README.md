@@ -15,6 +15,8 @@ Requires Python 3.12 or newer (Python 3.13.7 is present on the current machine).
 
 The Telethon session is stored under `sessions/`; the SQLite database and rotating logs are under `data/` and `logs/`. Keep this folder private and back it up securely. Stop with Ctrl+C.
 
+If Telegram disconnects or listener startup fails, the monitor now retries automatically after 5 seconds, then backs off to a maximum 60-second interval. The process must remain running; this does not restart the app if Windows or Python exits.
+
 ## Behavior and limitations
 
 The app monitors only dialogs accessible to the logged-in account. It logs chat metadata, not full message contents. Each normalized URL is stored once, but every time that link is posted again a new notification is sent and labelled `(ลิงก์ซ้ำ)`; the database keeps a single row per URL. Voucher query strings are preserved for the actual URL key but excluded from the notification text. A failed bot delivery leaves the event in `detected` state and is retried the next time the same link is posted.
